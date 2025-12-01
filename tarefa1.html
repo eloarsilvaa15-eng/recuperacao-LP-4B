@@ -1,0 +1,25 @@
+<!DOCTYPE html> 
+<html lang="t-br"> 
+<head> 
+      <meta charset="UTF-8"> 
+      <title>Mensagem com SweetAlert2</title>
+      <script src="https://cdn.lsdelivr.net/npm/sweetaler2@11"></script> 
+</head>head>
+<body>
+
+    <h2>Digite uma mensagem:</h2>
+    <input id="mensagem" type="text" placeholder="Escreva algo...">
+    <button id="btn">Mostrar Mensagem</button>
+
+    <script>
+        const input = document.getElementById("mensagem");
+        const botao = document.getElementById("btn");
+
+        botao.addEventListener("click", () => {
+            Swal.fire(input.value);
+        });
+    </script>
+
+</body>
+</html>
+</h2>
