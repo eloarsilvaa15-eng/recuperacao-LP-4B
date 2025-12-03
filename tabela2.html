@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <title>Busca de Personagem - API Disney</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; max-width: 640px; margin: auto; }
+    label, input, button { display: block; margin-bottom: 10px; }
+    input { padding: 8px; width: 100%; box-sizing: border-box; }
+    button { padding: 10px 14px; cursor: pointer; }
+    #resultado { margin-top: 18px; }
+    #resultado img { max-width: 100%; height: auto; border-radius: 6px; }
+    .erro { color: #a00; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+  <h1>Buscar personagem — API Disney</h1>
+
+  <label for="idPersonagem">Digite o ID do personagem (ex: 1, 25, 154):</label>
+  <input id="idPersonagem" type="number" placeholder="Digite um número (ID)">
+  <button id="buscar">Buscar Personagem</button>
+
+  <div id="resultado" aria-live="polite"></div>
+
+  <script>
+    const input = document.getElementById('idPersonagem');
+    const botao = document.getElementById('buscar');
+    const resultado = document.getElementById('resultado');
+
+    function limparResultado() {
+      resultado.innerHTML = '';
+    }
+
+    function mostrarErro(texto) {
+      resultado.innerHTML = `<p class="erro">${texto}</p>`;
+    }
+
+    function mostrarPersonagem(personagem) {
+      resultado.innerHTML = `
+        <h2>${personagem.name}</h2>
+        <img src="${personagem.imageUrl}" alt="Imagem de ${personagem.name}">
+      `;
+    }
+
+    botao.addEventListener('click', () => {
+      const id = input.value.trim();
+
+      // validação simples
+      if (!id) {
+        mostrarErro('Por favor, digite um ID antes de buscar.');
+        return;
+      }
+
+      limparResultado();
+      resultado.innerHTML = '<p>Buscando...</p>';
+
+      const url = `https://api.disneyapi.dev/character/${encodeURIComponent(id)}`;
+
+      fetch(url)
+        .then(response => {
+          // Se resposta não OK, tenta transformar em JSON para ler o erro
+          if (!response.ok) {
+            return response.json().then(errJson => {
+              // API devolve um JSON com message/ error
+              throw new Error(errJson.message || 'Personagem não encontrado.');
+            });
+          }
+          return response.json();
+        })
+        .then(data => {
+          // A estrutura da API tem "data"
+          if (!data || !data.data) {
+            mostrarErro('Personagem não encontrado.');
+            return;
+          }
+          mostrarPersonagem(data.data);
+        })
+        .catch(err => {
+          // Pode ser erro de rede ou erro tratado acima
+          mostrarErro('Personagem não encontrado.');
+          console.error('Erro ao buscar personagem:', err);
+        });
+    });
+
+    // Permitir buscar também ao apertar Enter no campo
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') botao.click();
+    });
+  </script>
+
+</body>
+</html>
